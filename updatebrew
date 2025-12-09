@@ -1,0 +1,79 @@
+#!/bin/bash
+
+# Homebrew Update Script
+# Updates formulae, casks, taps, and cleans up
+
+set -e
+
+echo "🍺 Starting Homebrew update process..."
+echo ""
+
+# Update Homebrew itself
+echo "📦 Updating Homebrew..."
+brew update
+
+# Capture outdated packages before upgrade
+echo ""
+echo "🔍 Checking for outdated formulae..."
+OUTDATED_FORMULAE=$(brew outdated --formula)
+
+echo ""
+echo "🔍 Checking for outdated casks..."
+OUTDATED_CASKS=$(brew outdated --cask --greedy)
+
+# Upgrade formulae
+echo ""
+echo "⬆️  Upgrading formulae..."
+brew upgrade --formula
+
+# Upgrade casks
+echo ""
+echo "⬆️  Upgrading casks..."
+brew upgrade --cask --greedy
+
+# Cleanup
+echo ""
+echo "🧹 Cleaning up old versions..."
+brew cleanup
+
+# Prune dead symlinks
+echo ""
+echo "🔗 Pruning dead symlinks..."
+brew cleanup --prune=all
+
+# Doctor check
+echo ""
+echo "🩺 Running brew doctor..."
+brew doctor || true
+
+# Summary
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✅ UPDATE SUMMARY"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+if [ -n "$OUTDATED_FORMULAE" ]; then
+    echo "📦 Updated Formulae:"
+    echo "$OUTDATED_FORMULAE" | while read -r line; do
+        echo "  • $line"
+    done
+else
+    echo "📦 No formulae were updated (all up to date)"
+fi
+
+echo ""
+
+if [ -n "$OUTDATED_CASKS" ]; then
+    echo "🍺 Updated Casks:"
+    echo "$OUTDATED_CASKS" | while read -r line; do
+        echo "  • $line"
+    done
+else
+    echo "🍺 No casks were updated (all up to date)"
+fi
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✨ Homebrew update complete!"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
